@@ -6,9 +6,7 @@ ARG PHP_VERSION=8.4
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-# Octane's RoadRunner server needs these two packages; they are not in composer.json.
-RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist --ignore-platform-reqs \
-    && composer require spiral/roadrunner-http spiral/roadrunner-cli --no-interaction --no-scripts --update-no-dev --ignore-platform-reqs
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist --ignore-platform-reqs
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-scripts
 
