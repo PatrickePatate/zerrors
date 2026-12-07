@@ -109,6 +109,14 @@ class IssueAnalyzer
         return trim(view('prompts.issue-analysis', $this->promptData($issue))->render());
     }
 
+    /**
+     * The issue's details and latest stack trace as plain text, for an external agent.
+     */
+    public function describe(FaultIssue $issue): string
+    {
+        return trim(view('prompts._issue-context', $this->promptData($issue))->render());
+    }
+
     protected function buildDeepPrompt(FaultIssue $issue): string
     {
         return trim(view('prompts.issue-deep-analysis', [

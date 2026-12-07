@@ -7,6 +7,44 @@
                     AI analysis
                 </h2>
             </div>
+
+            <x-dropdown align="right" class="p-3" x-data="{ tab: 'prompt' }">
+                <x-slot:trigger>
+                    <button type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
+                        <x-lucide-wand-sparkles class="h-3.5 w-3.5 text-indigo-500" />
+                        Fix with AI
+                    </button>
+                </x-slot:trigger>
+
+                <div class="w-[26rem] max-w-full">
+                <div class="mb-3 flex gap-1 rounded-lg bg-gray-100 p-0.5 text-xs font-medium" role="tablist">
+                    <button type="button" role="tab" @click="tab = 'prompt'" :aria-selected="tab === 'prompt'" :class="tab === 'prompt' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'" class="flex-1 rounded-md px-2 py-1">Prompt</button>
+                    <button type="button" role="tab" @click="tab = 'mcp'" :aria-selected="tab === 'mcp'" :class="tab === 'mcp' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'" class="flex-1 rounded-md px-2 py-1">MCP server</button>
+                </div>
+
+                <div x-show="tab === 'prompt'" role="tabpanel">
+                    <p class="mb-2 text-xs text-gray-500">Paste this into your coding agent, in your project:</p>
+                    <x-credential :value="'Fix the error caught by zerrors with id '.$issue->id" />
+                </div>
+
+                <div x-show="tab === 'mcp'" x-cloak role="tabpanel" class="space-y-3">
+                    <p class="text-xs text-gray-500">Add the zerrors MCP server once, for all your projects (you'll sign in to zerrors on first use):</p>
+                    @php($mcpUrl = route('mcp'))
+                    @foreach([
+                        'Claude Code' => "claude mcp add --transport http --scope user zerrors {$mcpUrl}",
+                        'Codex' => "codex mcp add zerrors --url {$mcpUrl}",
+                        'Gemini CLI' => "gemini mcp add --transport http --scope user zerrors {$mcpUrl}",
+                        'VS Code' => 'code --add-mcp '.json_encode(['name' => 'zerrors', 'type' => 'http', 'url' => $mcpUrl], JSON_UNESCAPED_SLASHES),
+                        'Cursor & others (~/.cursor/mcp.json)' => json_encode(['mcpServers' => ['zerrors' => ['url' => $mcpUrl]]], JSON_UNESCAPED_SLASHES),
+                    ] as $client => $command)
+                        <div>
+                            <p class="mb-1 text-xs font-medium text-gray-700">{{ $client }}</p>
+                            <x-credential :value="$command" />
+                        </div>
+                    @endforeach
+                </div>
+                </div>
+            </x-dropdown>
         </div>
 
         @if($error)
