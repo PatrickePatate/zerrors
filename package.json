@@ -23,5 +23,8 @@
         "alpinejs": "^3.17.2",
         "apexcharts": "^7.3.0",
         "prismjs": "^1.30.0"
+    },
+    "overrides": {
+        "postcss-selector-parser": "^6.1.5"
     }
 }

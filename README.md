@@ -157,6 +157,25 @@ Zerrors uses a [Slack App](https://api.slack.com/apps) with OAuth so alerts post
 5. In Zerrors, go to an organization's **Settings → Integrations** and click **Connect Slack** to authorize the app for your workspace.
 6. In a project's notification channels, add a Slack channel — it's now picked from a list fetched from your workspace instead of a webhook URL.
 
+## MCP server (fix errors with your AI agent)
+
+Zerrors exposes an [MCP](https://modelcontextprotocol.io) server at `https://your-domain.com/mcp`, built with [laravel/mcp](https://github.com/laravel/mcp) and secured with OAuth ([Laravel Passport](https://laravel.com/docs/passport)). Agents register themselves and you approve them by signing in to Zerrors on first use, so no token needs to be copied around.
+
+Tools, scoped to the projects of your organizations:
+
+- `list-issues` — issues, most recently seen first, filterable by project slug, status and search text.
+- `get-issue` — an issue's exception, context, latest stack trace and AI analysis.
+
+Add it once for all your projects, e.g. with Claude Code:
+
+```bash
+claude mcp add --transport http --scope user zerrors https://your-domain.com/mcp
+```
+
+Then, on an issue page, the **Fix with AI** button gives a prompt to paste into your agent (`Fix the error caught by zerrors with id 123`), plus the setup commands for other agents.
+
+Passport needs its encryption keys: run `php artisan passport:keys` once per server, or set `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY`.
+
 ## Benchmarking ingestion throughput
 
 A [k6](https://k6.io) load test lives at [`tests/load/k6-ingest.js`](tests/load/k6-ingest.js), sending synthetic Sentry envelopes to `POST /api/{projectId}/envelope/` at a fixed rate:

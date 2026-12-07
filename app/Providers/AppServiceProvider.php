@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production') && config('octane.server')) {
             \URL::forceScheme('https');
         }
+
+        Passport::authorizationView('mcp.authorize');
 
         Model::shouldBeStrict($this->app->environment('testing'));
     }
